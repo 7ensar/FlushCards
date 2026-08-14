@@ -137,7 +137,7 @@ main {
 .btn-known { background: var(--known); flex: 1; min-height: 56px; font-size: 1.05rem; }
 .btn-unknown { background: var(--unknown); flex: 1; min-height: 56px; font-size: 1.05rem; }
 
-.auth-card, .flashcard, .empty {
+.auth-card, .empty {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -239,8 +239,46 @@ input {
 }
 .pack-actions .btn {
   min-height: 42px;
-  padding: 8px 6px;
-  font-size: 0.88rem;
+  padding: 8px 4px;
+  font-size: 0.8rem;
+}
+.btn-reset {
+  background: transparent;
+  color: var(--unknown);
+  border: 1px solid #efc8aa;
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  padding-bottom: calc(20px + var(--safe-bottom));
+  background: rgba(28, 25, 21, 0.45);
+}
+.dialog.hidden { display: none !important; }
+.dialog-card {
+  width: min(360px, 100%);
+  background: var(--card);
+  border-radius: 22px;
+  padding: 22px 18px;
+  box-shadow: var(--shadow);
+}
+.dialog-card h2 {
+  font-family: Fraunces, Georgia, serif;
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+.dialog-card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 .bar {
   height: 8px;
@@ -269,18 +307,48 @@ input {
 .flashcard {
   width: 100%;
   min-height: 280px;
-  display: grid;
-  place-items: center;
-  text-align: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
   cursor: pointer;
-  padding: 28px 18px;
   user-select: none;
   -webkit-user-select: none;
 }
-.flashcard.flipped .front { display: none; }
-.flashcard.flipped .back { display: grid; }
-.face { display: grid; gap: 10px; place-items: center; }
-.back { display: none; }
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.flashcard.flipped .card-inner {
+  transform: rotateY(180deg);
+}
+.flashcard.no-anim .card-inner {
+  transition: none;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 10px;
+  place-items: center;
+  text-align: center;
+  padding: 28px 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.front { transform: rotateY(0deg); }
+.back { transform: rotateY(180deg); }
 .flashcard strong {
   font-family: Fraunces, Georgia, serif;
   font-size: clamp(2rem, 9vw, 2.8rem);
@@ -298,7 +366,7 @@ input {
 .hidden { display: none !important; }
 .empty { padding: 28px 18px; text-align: center; }
 
-.rows { list-style: none; padding: 0; margin: 16px 0 0; }
+.rows { list-style: none; padding: 0; margin: 8px 0 0; }
 .rows li {
   display: grid;
   gap: 6px;
@@ -313,6 +381,30 @@ input {
   gap: 8px;
 }
 .row-meta .reset { min-height: 40px; }
+.group-block {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-top: 12px;
+  padding: 4px 14px 10px;
+}
+.group-block summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  cursor: pointer;
+  list-style: none;
+  font-family: Fraunces, Georgia, serif;
+}
+.group-block summary::-webkit-details-marker { display: none; }
+.group-block summary span {
+  font-family: Outfit, system-ui, sans-serif;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.group-study { margin-top: 4px; }
 
 .tabbar {
   position: fixed;
@@ -364,6 +456,9 @@ body.study-page main {
 #stage.hidden { display: none !important; }
 body.study-page .flashcard {
   flex: 1;
+  min-height: 340px;
+}
+body.study-page .card-inner {
   min-height: 340px;
 }
 body.study-page .answers {

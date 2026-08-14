@@ -398,6 +398,27 @@ def calis_pack_quiz(level, pack):
     )
 
 
+@app.route("/calis/<level>/<int:pack>/bilmediklerim")
+@login_required
+def calis_pack_unknown(level, pack):
+    level = level.upper()
+    if level not in LEVELS or pack < 1:
+        return redirect(url_for("panel"))
+    exists = get_db().execute(
+        "SELECT 1 FROM words WHERE level = ? AND pack = ? LIMIT 1",
+        (level, pack),
+    ).fetchone()
+    if exists is None:
+        return redirect(url_for("panel"))
+    return render_template(
+        "study.html",
+        level=level,
+        pack=pack,
+        mode="unknown",
+        title=f"{level} · Grup {pack} bilmediklerim",
+    )
+
+
 @app.route("/liste/<status>")
 @login_required
 def liste(status):
@@ -406,19 +427,43 @@ def liste(status):
     db = get_db()
     rows = db.execute(
         """
-        SELECT w.id, w.english, w.turkish, w.level, w.pos, w.sense, p.updated_at
+        SELECT w.id, w.english, w.turkish, w.level, w.pos, w.sense, w.pack
         FROM progress p
         JOIN words w ON w.id = p.word_id
         WHERE p.user_id = ? AND p.status = ?
-        ORDER BY w.level, w.english
+        ORDER BY
+            CASE w.level
+                WHEN 'A1' THEN 1
+                WHEN 'A2' THEN 2
+                WHEN 'B1' THEN 3
+                WHEN 'B2' THEN 4
+                ELSE 5
+            END,
+            w.pack,
+            w.english COLLATE NOCASE
         """,
         (session["user_id"], status),
     ).fetchall()
-    words = [serialize_word(row) for row in rows]
+    grouped = []
+    current = None
+    for row in rows:
+        word = serialize_word(row)
+        key = (word["level"], word["pack"])
+        if current is None or current["key"] != key:
+            current = {
+                "key": key,
+                "level": word["level"],
+                "pack": word["pack"],
+                "title": f"{word['level']} Grup {word['pack']}",
+                "words": [],
+            }
+            grouped.append(current)
+        current["words"].append(word)
     return render_template(
         "list.html",
         status=status,
-        words=words,
+        groups=grouped,
+        total=len(rows),
         title="Bildiğim kelimeler" if status == "known" else "Bilmediğim kelimeler",
     )
 
@@ -465,6 +510,23 @@ def api_destesi():
                 """,
                 (level,),
             ).fetchall()
+    elif mode == "unknown":
+        try:
+            pack = int(pack_raw)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Geçersiz grup"}), 400
+        rows = db.execute(
+            """
+            SELECT w.id, w.english, w.turkish, w.level, w.pos, w.sense, w.pack
+            FROM words w
+            JOIN progress p ON p.word_id = w.id
+            WHERE p.user_id = ?
+              AND p.status = 'unknown'
+              AND w.level = ?
+              AND w.pack = ?
+            """,
+            (session["user_id"], level, pack),
+        ).fetchall()
     else:
         try:
             pack = int(pack_raw)
@@ -530,6 +592,32 @@ def api_sifirla():
     db.execute(
         "DELETE FROM progress WHERE user_id = ? AND word_id = ?",
         (session["user_id"], word_id),
+    )
+    db.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/grup-sifirla", methods=["POST"])
+@login_required
+def api_grup_sifirla():
+    payload = request.get_json(silent=True) or {}
+    level = (payload.get("level") or "").upper()
+    try:
+        pack = int(payload.get("pack"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Geçersiz grup"}), 400
+    if level not in LEVELS or pack < 1:
+        return jsonify({"error": "Geçersiz grup"}), 400
+    db = get_db()
+    db.execute(
+        """
+        DELETE FROM progress
+        WHERE user_id = ?
+          AND word_id IN (
+            SELECT id FROM words WHERE level = ? AND pack = ?
+          )
+        """,
+        (session["user_id"], level, pack),
     )
     db.commit()
     return jsonify({"ok": True})

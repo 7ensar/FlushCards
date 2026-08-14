@@ -39,6 +39,8 @@
             <div class="pack-actions">
               <a class="btn btn-sm" href="{{ url_for('calis_pack', level=item.level, pack=pack.pack) }}">Çalış</a>
               <a class="btn btn-sm btn-ghost" href="{{ url_for('calis_pack_quiz', level=item.level, pack=pack.pack) }}">Rastgele</a>
+              <a class="btn btn-sm btn-unknown" href="{{ url_for('calis_pack_unknown', level=item.level, pack=pack.pack) }}">Bilmediklerim</a>
+              <button type="button" class="btn btn-sm btn-reset" data-level="{{ item.level }}" data-pack="{{ pack.pack }}" data-name="{{ item.level }} Grup {{ pack.name }}">Sıfırla</button>
             </div>
           </article>
         {% endfor %}
@@ -50,4 +52,53 @@
     <a class="btn btn-ghost btn-block" href="{{ url_for('calis', level='TEKRAR') }}">Bilmediklerimi karışık tekrarla</a>
   </div>
 </section>
+
+<div id="reset-dialog" class="dialog hidden" role="dialog" aria-modal="true">
+  <div class="dialog-card">
+    <h2>Sıfırlanacaktır</h2>
+    <p id="reset-text">Bu gruptaki bildiklerin ve bilmediklerin silinecek. Emin misiniz?</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="reset-no">Vazgeç</button>
+      <button type="button" class="btn btn-unknown" id="reset-yes">Evet, sıfırla</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const dialog = document.getElementById("reset-dialog");
+  const text = document.getElementById("reset-text");
+  const yes = document.getElementById("reset-yes");
+  const no = document.getElementById("reset-no");
+  let pending = null;
+
+  function closeDialog() {
+    dialog.classList.add("hidden");
+    pending = null;
+  }
+
+  document.querySelectorAll(".btn-reset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pending = { level: btn.dataset.level, pack: Number(btn.dataset.pack) };
+      text.textContent = `${btn.dataset.name} sıfırlanacaktır. Bildiklerin ve bilmediklerin silinecek. Emin misiniz?`;
+      dialog.classList.remove("hidden");
+    });
+  });
+  no.addEventListener("click", closeDialog);
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) closeDialog();
+  });
+  yes.addEventListener("click", async () => {
+    if (!pending) return;
+    yes.disabled = true;
+    await fetch("/api/grup-sifirla", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(pending),
+    });
+    window.location.reload();
+  });
+})();
+</script>
 {% endblock %}

@@ -38,16 +38,21 @@ if (study) {
     }
     empty.classList.add("hidden");
     stage.classList.remove("hidden");
+    card.classList.add("no-anim");
     card.classList.remove("flipped");
     english.textContent = word.english;
     turkish.textContent = word.turkish;
     const bits = [word.level];
     if (isQuiz) bits.push("Test");
+    if (mode === "unknown") bits.push("Bilmediklerim");
     if (word.pack) bits.push(`Grup ${word.pack}`);
     if (word.pos_tr) bits.push(word.pos_tr);
     if (word.sense) bits.push(word.sense);
     meta.textContent = bits.join(" · ");
     counter.textContent = `${index + 1} / ${deck.length}`;
+    requestAnimationFrame(() => {
+      card.classList.remove("no-anim");
+    });
   }
 
   async function answer(status) {
@@ -98,6 +103,8 @@ if (study) {
         empty.classList.remove("hidden");
         if (level === "TEKRAR") {
           emptyText.textContent = "Bilmediğin kelime yok. Önce bir seviye çalış.";
+        } else if (mode === "unknown") {
+          emptyText.textContent = "Bu grupta bilmediğin kelime yok.";
         } else if (isQuiz) {
           emptyText.textContent = "Bu test için kelime bulunamadı.";
         } else {

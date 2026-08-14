@@ -4,34 +4,44 @@
 <section class="word-list">
   <header class="panel-head">
     <div>
-      <a href="{{ url_for('panel') }}">← Panel</a>
       <h1>{{ title }}</h1>
-      <p>{{ words|length }} kelime kayıtlı</p>
+      <p>{{ total }} kelime · {{ groups|length }} grup</p>
     </div>
-    {% if status == 'unknown' and words %}
+    {% if status == 'unknown' and total %}
       <a class="btn btn-block" href="{{ url_for('calis', level='TEKRAR') }}">Karışık tekrarla</a>
     {% endif %}
   </header>
 
-  {% if not words %}
-    <p class="empty-note">Henüz kayıt yok. Çalışmaya başladığında burada görünür.</p>
+  {% if not groups %}
+    <p class="empty-note">Henüz kayıt yok. Çalışmaya başladığında burada grup grup görünür.</p>
   {% else %}
-    <ul class="rows">
-      {% for word in words %}
-        <li>
-          <div>
-            <strong>{{ word.english }}</strong>
-            <span>{{ word.turkish }}</span>
-          </div>
-          <div class="row-meta">
-            <small>{{ word.level }}{% if word.pos_tr %} · {{ word.pos_tr }}{% endif %}{% if word.sense %} · {{ word.sense }}{% endif %}</small>
-            {% if status == 'known' %}
-              <button type="button" class="linkish reset" data-id="{{ word.id }}">Tekrar sor</button>
-            {% endif %}
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
+    {% for group in groups %}
+      <details class="group-block" {% if loop.first %}open{% endif %}>
+        <summary>
+          <strong>{{ group.title }}</strong>
+          <span>{{ group.words|length }} kelime</span>
+        </summary>
+        {% if status == 'unknown' %}
+          <a class="btn btn-sm btn-block group-study" href="{{ url_for('calis_pack_unknown', level=group.level, pack=group.pack) }}">Bu grubu çalış</a>
+        {% endif %}
+        <ul class="rows">
+          {% for word in group.words %}
+            <li>
+              <div>
+                <strong>{{ word.english }}</strong>
+                <span>{{ word.turkish }}</span>
+              </div>
+              <div class="row-meta">
+                <small>{% if word.pos_tr %}{{ word.pos_tr }}{% endif %}{% if word.sense %} · {{ word.sense }}{% endif %}</small>
+                {% if status == 'known' %}
+                  <button type="button" class="linkish reset" data-id="{{ word.id }}">Tekrar sor</button>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endfor %}
   {% endif %}
 </section>
 {% endblock %}
@@ -44,7 +54,13 @@ document.querySelectorAll(".reset").forEach((btn) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ word_id: Number(btn.dataset.id) }),
     });
-    btn.closest("li").remove();
+    const item = btn.closest("li");
+    const block = btn.closest(".group-block");
+    item.remove();
+    const left = block.querySelectorAll(".rows li").length;
+    const count = block.querySelector("summary span");
+    if (count) count.textContent = `${left} kelime`;
+    if (!left) block.remove();
   });
 });
 </script>
