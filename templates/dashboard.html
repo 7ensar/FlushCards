@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Panel — KelimeKart{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel-head">
+    <div>
+      <p class="eyebrow">Merhaba {{ user.username }}</p>
+      <h1>Öğrenme paneli</h1>
+    </div>
+    <div class="overall">
+      <strong>{{ totals.known }}</strong> / {{ totals.total }}
+      <span>kelime biliyorsun · %{{ totals.percent }}</span>
+    </div>
+  </header>
+
+  {% for item in stats %}
+    <section class="level-block" id="{{ item.level|lower }}">
+      <header class="level-head">
+        <div>
+          <h2>{{ item.level }}</h2>
+          <p>{{ item.known }} biliniyor · {{ item.unknown }} bilinmiyor · {{ item.unseen }} henüz sorulmadı · %{{ item.percent }}</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('calis_level_quiz', level=item.level) }}">Rastgele test</a>
+      </header>
+      <div class="packs">
+        {% for pack in item.packs %}
+          <article class="pack-card">
+            <div class="pack-top">
+              <h3>Grup {{ pack.name }}</h3>
+              <span>%{{ pack.percent }}</span>
+            </div>
+            <div class="bar"><i style="width: {{ pack.percent }}%"></i></div>
+            <p class="pack-score">
+              <b>{{ pack.known }}</b> biliniyor
+              <span>·</span>
+              <b>{{ pack.unknown }}</b> bilinmiyor
+            </p>
+            <p class="pack-meta">{{ pack.total }} kelime{% if pack.unseen %} · {{ pack.unseen }} henüz sorulmadı{% endif %}</p>
+            <div class="pack-actions">
+              <a class="btn btn-sm" href="{{ url_for('calis_pack', level=item.level, pack=pack.pack) }}">Çalış</a>
+              <a class="btn btn-sm btn-ghost" href="{{ url_for('calis_pack_quiz', level=item.level, pack=pack.pack) }}">Rastgele</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+
+  <div class="panel-actions">
+    <a class="btn btn-ghost btn-block" href="{{ url_for('calis', level='TEKRAR') }}">Bilmediklerimi karışık tekrarla</a>
+  </div>
+</section>
+{% endblock %}

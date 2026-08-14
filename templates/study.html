@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — KelimeKart{% endblock %}
+{% block body_class %}study-page{% endblock %}
+{% block content %}
+<section class="study" data-level="{{ level }}" data-pack="{{ pack }}" data-mode="{{ mode }}">
+  <header class="study-head">
+    <a class="back" href="{{ url_for('panel') }}">← Panel</a>
+    <div>
+      <h1>{{ title }}</h1>
+      <p class="counter" id="counter">Kartlar hazırlanıyor…</p>
+    </div>
+  </header>
+
+  <div id="empty" class="empty hidden">
+    <h2>Bu destede kart kalmadı</h2>
+    <p id="empty-text">Bildiklerin kaydedildi. İstersen başka seviyeye geç.</p>
+    <a class="btn btn-block" href="{{ url_for('panel') }}">Panele dön</a>
+  </div>
+
+  <div id="stage" class="hidden">
+    <button type="button" class="flashcard" id="card" aria-label="Kartı çevir">
+      <span class="face front">
+        <small id="meta"></small>
+        <strong id="english"></strong>
+        <em>Çevirmek için dokun</em>
+      </span>
+      <span class="face back">
+        <small>Türkçe</small>
+        <strong id="turkish"></strong>
+      </span>
+    </button>
+    <div class="answers">
+      <button type="button" class="btn btn-unknown" id="unknown">Bilmiyorum</button>
+      <button type="button" class="btn btn-known" id="known">Biliyorum</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='study.js') }}"></script>
+{% endblock %}

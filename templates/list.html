@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — KelimeKart{% endblock %}
+{% block content %}
+<section class="word-list">
+  <header class="panel-head">
+    <div>
+      <a href="{{ url_for('panel') }}">← Panel</a>
+      <h1>{{ title }}</h1>
+      <p>{{ words|length }} kelime kayıtlı</p>
+    </div>
+    {% if status == 'unknown' and words %}
+      <a class="btn btn-block" href="{{ url_for('calis', level='TEKRAR') }}">Karışık tekrarla</a>
+    {% endif %}
+  </header>
+
+  {% if not words %}
+    <p class="empty-note">Henüz kayıt yok. Çalışmaya başladığında burada görünür.</p>
+  {% else %}
+    <ul class="rows">
+      {% for word in words %}
+        <li>
+          <div>
+            <strong>{{ word.english }}</strong>
+            <span>{{ word.turkish }}</span>
+          </div>
+          <div class="row-meta">
+            <small>{{ word.level }}{% if word.pos_tr %} · {{ word.pos_tr }}{% endif %}{% if word.sense %} · {{ word.sense }}{% endif %}</small>
+            {% if status == 'known' %}
+              <button type="button" class="linkish reset" data-id="{{ word.id }}">Tekrar sor</button>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".reset").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    await fetch("/api/sifirla", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ word_id: Number(btn.dataset.id) }),
+    });
+    btn.closest("li").remove();
+  });
+});
+</script>
+{% endblock %}

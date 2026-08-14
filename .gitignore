@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.db
+*.db-journal
+instance/
+.DS_Store
+_pdf_raw.txt
+_words_compact.txt
+_dump_words.py

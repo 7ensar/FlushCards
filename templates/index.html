@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}KelimeKart — 3000 İngilizce kelime{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Ücretsiz · Türkçe açıklamalı · Oxford 3000</p>
+  <h1>İngilizce kelimeleri<br>flash kartlarla öğren.</h1>
+  <p class="lede">A1’den B2’ye 3000 temel kelime. Bildiklerini bir daha sormaz, bilmediklerini saklar. Kartlar her seferinde karışık gelir.</p>
+  <div class="hero-actions">
+    <a class="btn btn-block" href="{{ url_for('kayit') }}">Ücretsiz başla</a>
+    <a class="btn btn-ghost btn-block" href="{{ url_for('giris') }}">Giriş yap</a>
+  </div>
+  <ul class="features">
+    <li><strong>Seviye seviye</strong> A1, A2, B1, B2</li>
+    <li><strong>Biliyorum / Bilmiyorum</strong> ile ilerleme</li>
+    <li><strong>SQLite</strong> ile kayıtlı ilerleme</li>
+  </ul>
+</section>
+{% endblock %}
