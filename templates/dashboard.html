@@ -53,7 +53,7 @@
   </div>
 </section>
 
-<div id="reset-dialog" class="dialog hidden" role="dialog" aria-modal="true">
+<div id="reset-dialog" class="dialog hidden" hidden role="dialog" aria-modal="true">
   <div class="dialog-card">
     <h2>Sıfırlanacaktır</h2>
     <p id="reset-text">Bu gruptaki bildiklerin ve bilmediklerin silinecek. Emin misiniz?</p>
@@ -75,6 +75,7 @@
 
   function closeDialog() {
     dialog.classList.add("hidden");
+    dialog.hidden = true;
     pending = null;
   }
 
@@ -83,6 +84,7 @@
       pending = { level: btn.dataset.level, pack: Number(btn.dataset.pack) };
       text.textContent = `${btn.dataset.name} sıfırlanacaktır. Bildiklerin ve bilmediklerin silinecek. Emin misiniz?`;
       dialog.classList.remove("hidden");
+      dialog.hidden = false;
     });
   });
   no.addEventListener("click", closeDialog);

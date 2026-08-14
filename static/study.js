@@ -19,6 +19,11 @@ if (study) {
   let unknownCount = 0;
   let busy = false;
 
+  function setHidden(el, isHidden) {
+    el.classList.toggle("hidden", isHidden);
+    el.hidden = isHidden;
+  }
+
   function current() {
     return deck[index];
   }
@@ -26,8 +31,8 @@ if (study) {
   function render() {
     const word = current();
     if (!word) {
-      stage.classList.add("hidden");
-      empty.classList.remove("hidden");
+      setHidden(stage, true);
+      setHidden(empty, false);
       if (isQuiz) {
         emptyText.textContent = `Test bitti: ${knownCount} doğru, ${unknownCount} yanlış. Bu sonuç kaydedilmedi.`;
       } else {
@@ -36,9 +41,8 @@ if (study) {
       counter.textContent = isQuiz ? "Test bitti" : "Deste bitti";
       return;
     }
-    empty.classList.add("hidden");
-    stage.classList.remove("hidden");
-    card.classList.add("no-anim");
+    setHidden(empty, true);
+    setHidden(stage, false);
     card.classList.remove("flipped");
     english.textContent = word.english;
     turkish.textContent = word.turkish;
@@ -50,9 +54,17 @@ if (study) {
     if (word.sense) bits.push(word.sense);
     meta.textContent = bits.join(" · ");
     counter.textContent = `${index + 1} / ${deck.length}`;
-    requestAnimationFrame(() => {
-      card.classList.remove("no-anim");
-    });
+  }
+
+  async function parseResponse(res) {
+    if (res.status === 401) {
+      window.location.href = "/giris?next=" + encodeURIComponent(window.location.pathname);
+      throw new Error("auth");
+    }
+    if (!res.ok) {
+      throw new Error("request");
+    }
+    return res.json();
   }
 
   async function answer(status) {
@@ -65,12 +77,14 @@ if (study) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ word_id: word.id, status }),
-        });
+        }).then(parseResponse);
       }
       if (status === "known") knownCount += 1;
       else unknownCount += 1;
       index += 1;
       render();
+    } catch (_error) {
+      counter.textContent = "Cevap kaydedilemedi. Tekrar dene.";
     } finally {
       busy = false;
     }
@@ -96,11 +110,11 @@ if (study) {
     query += `&pack=${encodeURIComponent(pack)}`;
   }
   fetch(query)
-    .then((res) => res.json())
+    .then(parseResponse)
     .then((data) => {
       deck = data.words || [];
       if (!deck.length) {
-        empty.classList.remove("hidden");
+        setHidden(empty, false);
         if (level === "TEKRAR") {
           emptyText.textContent = "Bilmediğin kelime yok. Önce bir seviye çalış.";
         } else if (mode === "unknown") {
@@ -114,5 +128,9 @@ if (study) {
         return;
       }
       render();
+    })
+    .catch((error) => {
+      if (error.message === "auth") return;
+      counter.textContent = "Kartlar yüklenemedi. Sayfayı yenile.";
     });
 }

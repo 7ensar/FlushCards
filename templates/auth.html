@@ -4,19 +4,19 @@
 <section class="auth-card">
   <h1>{% if mode == 'kayit' %}Hesap oluştur{% else %}Giriş yap{% endif %}</h1>
   <p>{% if mode == 'kayit' %}İlerlemen bu hesaba kaydedilir.{% else %}Kaldığın yerden devam et.{% endif %}</p>
-  <form method="post">
+  <form method="post" action="{% if mode == 'kayit' %}{{ url_for('kayit') }}{% else %}{{ url_for('giris', next=request.args.get('next')) }}{% endif %}" autocomplete="on">
     <label>Kullanıcı adı
       <input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="32">
     </label>
     <label>Şifre
       <input name="password" type="password" autocomplete="{% if mode == 'kayit' %}new-password{% else %}current-password{% endif %}" required minlength="4">
     </label>
-    <button class="btn btn-block" type="submit">{% if mode == 'kayit' %}Kayıt ol{% else %}Giriş{% endif %}</button>
+    <button class="btn btn-block" type="submit">{% if mode == 'kayit' %}Üye ol{% else %}Giriş yap{% endif %}</button>
   </form>
   {% if mode == 'kayit' %}
     <p class="muted">Zaten hesabın var mı? <a href="{{ url_for('giris') }}">Giriş yap</a></p>
   {% else %}
-    <p class="muted">Hesabın yok mu? <a href="{{ url_for('kayit') }}">Kayıt ol</a></p>
+    <p class="muted">Hesabın yok mu? <a href="{{ url_for('kayit') }}">Üye ol</a></p>
   {% endif %}
 </section>
 {% endblock %}

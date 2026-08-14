@@ -11,24 +11,22 @@
     </div>
   </header>
 
-  <div id="empty" class="empty hidden">
+  <div id="empty" class="empty hidden" hidden>
     <h2>Bu destede kart kalmadı</h2>
     <p id="empty-text">Bildiklerin kaydedildi. İstersen başka seviyeye geç.</p>
     <a class="btn btn-block" href="{{ url_for('panel') }}">Panele dön</a>
   </div>
 
-  <div id="stage" class="hidden">
+  <div id="stage" class="hidden" hidden>
     <button type="button" class="flashcard" id="card" aria-label="Kartı çevir">
-      <span class="card-inner">
-        <span class="face front">
-          <small id="meta"></small>
-          <strong id="english"></strong>
-          <em>Çevirmek için dokun</em>
-        </span>
-        <span class="face back">
-          <small>Türkçe</small>
-          <strong id="turkish"></strong>
-        </span>
+      <span class="face front">
+        <small id="meta"></small>
+        <strong id="english"></strong>
+        <em>Çevirmek için dokun</em>
+      </span>
+      <span class="face back">
+        <small>Türkçe</small>
+        <strong id="turkish"></strong>
       </span>
     </button>
     <div class="answers">

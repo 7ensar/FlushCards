@@ -20,7 +20,7 @@
     {% if not user %}
       <nav class="guest-nav">
         <a href="{{ url_for('giris') }}">Giriş</a>
-        <a class="btn btn-sm" href="{{ url_for('kayit') }}">Kayıt ol</a>
+        <a class="btn btn-sm" href="{{ url_for('kayit') }}">Üye ol</a>
       </nav>
     {% else %}
       <form class="inline" method="post" action="{{ url_for('cikis') }}">

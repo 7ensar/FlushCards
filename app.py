@@ -2,7 +2,7 @@ import json
 import os
 import random
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import wraps
 
 from flask import (
@@ -16,6 +16,7 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -45,6 +46,15 @@ POS_TR = {
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "kelimekart-yerel-gelistirme-anahtari")
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+app.config.update(
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")),
+)
+
+_db_ready = False
 
 
 def get_db():
@@ -64,6 +74,9 @@ def close_db(_error):
 
 
 def init_db():
+    global _db_ready
+    if _db_ready:
+        return
     db = get_db()
     db.executescript(
         """
@@ -119,6 +132,7 @@ def init_db():
     ).fetchone()[0]
     if ungrouped:
         assign_packs(db)
+    _db_ready = True
 
 
 def assign_packs(db):
@@ -141,6 +155,8 @@ def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "user_id" not in session:
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "Giriş gerekli"}), 401
             return redirect(url_for("giris", next=request.path))
         return view(*args, **kwargs)
 
@@ -150,10 +166,13 @@ def login_required(view):
 def current_user():
     if "user_id" not in session:
         return None
-    return get_db().execute(
+    user = get_db().execute(
         "SELECT id, username FROM users WHERE id = ?",
         (session["user_id"],),
     ).fetchone()
+    if user is None:
+        session.clear()
+    return user
 
 
 def pack_row_stats(row):
@@ -232,6 +251,8 @@ def serialize_word(row):
 
 @app.before_request
 def ensure_db():
+    if request.endpoint == "static":
+        return
     init_db()
 
 
@@ -273,8 +294,11 @@ def kayit():
                 db.commit()
             except sqlite3.IntegrityError:
                 flash("Bu kullanıcı adı alınmış.")
+            except sqlite3.Error:
+                flash("Kayıt şu anda yapılamıyor. Lütfen tekrar dene.")
             else:
                 session.clear()
+                session.permanent = True
                 session["user_id"] = cursor.lastrowid
                 session["username"] = username
                 return redirect(url_for("panel"))
@@ -296,6 +320,7 @@ def giris():
             flash("Kullanıcı adı veya şifre hatalı.")
         else:
             session.clear()
+            session.permanent = True
             session["user_id"] = user["id"]
             session["username"] = user["username"]
             nxt = request.args.get("next") or url_for("panel")
