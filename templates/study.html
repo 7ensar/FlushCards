@@ -4,7 +4,7 @@
 {% block content %}
 <section class="study" data-level="{{ level }}" data-pack="{{ pack }}" data-mode="{{ mode }}">
   <header class="study-head">
-    <a class="back" href="{{ url_for('panel') }}">← Panel</a>
+    <a class="btn btn-ghost btn-sm back" href="{{ url_for('panel') }}">← Geri</a>
     <div>
       <h1>{{ title }}</h1>
       <p class="counter" id="counter">Kartlar hazırlanıyor…</p>
@@ -32,6 +32,7 @@
     <div class="answers">
       <button type="button" class="btn btn-unknown" id="unknown">Bilmiyorum</button>
       <button type="button" class="btn btn-known" id="known">Biliyorum</button>
+      <a class="btn btn-ghost btn-block back-bottom" href="{{ url_for('panel') }}">Geri</a>
     </div>
   </div>
 </section>
